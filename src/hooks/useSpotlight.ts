@@ -2,8 +2,8 @@ import { useCallback } from "react";
 
 /**
  * Tracks pointer position over an element and writes it to CSS custom
- * properties (--x / --y), which the `.spotlight-card` class in index.css
- * uses to render a cursor-following radial highlight. Cheap, GPU-friendly,
+ * properties (--x / --y), which project previews in pages.css
+ * use to render a cursor-following radial highlight. Cheap, GPU-friendly,
  * and works with any element — no extra state or re-renders.
  */
 export function useSpotlight() {

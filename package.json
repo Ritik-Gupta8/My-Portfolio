@@ -3,15 +3,16 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "description": "Portfolio of Ritik Gupta — Full-Stack & Applied AI Engineer",
+  "description": "Portfolio of Ritik Gupta — Full-Stack & AI Developer",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "typecheck": "tsc -b",
+    "test": "node --test tests/site.test.mjs"
   },
   "dependencies": {
-    "framer-motion": "^11.15.0",
     "lucide-react": "^0.469.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
@@ -20,7 +21,9 @@
     "@tailwindcss/vite": "^4.0.0",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
+    "@typescript-eslint/parser": "^8.77.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^10.17.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.7"

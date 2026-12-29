@@ -1,57 +1,58 @@
-import { motion } from "framer-motion";
-import { Boxes, Brain, Cloud, Code2 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { profile } from "../data/content";
+import { useSectionAnchor } from "../hooks/useSectionAnchor";
+import Credentials from "./Credentials";
 import SectionHeading from "./SectionHeading";
-
-const pillars = [
-  {
-    icon: Code2,
-    title: "Full-Stack Web Apps",
-    body: "End-to-end apps in Python, Flask, React, and Vue — from backend logic and REST APIs to polished, responsive frontends.",
-  },
-  {
-    icon: Brain,
-    title: "Applied AI & LLMs",
-    body: "Gemini-powered features with prompt chaining, multi-agent workflows, RAG, and cost-aware fallback logic for real uptime.",
-  },
-  {
-    icon: Cloud,
-    title: "Cloud & Infrastructure",
-    body: "Deploying on AWS (EC2, S3, DynamoDB), Supabase, and Render with CI/CD, Docker, Redis caching, and Celery background jobs.",
-  },
-  {
-    icon: Boxes,
-    title: "Production Mindset",
-    body: "Auth, role-based access, session isolation, caching, and schema-validated APIs — I build for scale, not just the demo.",
-  },
-];
+import Timeline from "./Timeline";
+import Skills from "./Skills";
+import { Resume } from "./Hero";
 
 export default function About() {
+  useSectionAnchor();
   return (
-    <section id="about" className="relative mx-auto max-w-6xl scroll-mt-24 px-5 py-20">
-      <SectionHeading
-        eyebrow="About"
-        title="I build software that solves real problems"
-        subtitle="I'm a full-stack and applied AI engineer who enjoys taking products from idea to production — scalable backends, intuitive frontends, and practical AI integrations, not just localhost demos."
-      />
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        {pillars.map((p, i) => (
-          <motion.div
-            key={p.title}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.45, delay: i * 0.08 }}
-            className="group rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur transition-all hover:-translate-y-1 hover:border-accent/30"
-          >
-            <div className="grid h-11 w-11 place-items-center rounded-xl bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-night">
-              <p.icon size={20} />
-            </div>
-            <h3 className="mt-4 font-display text-lg font-semibold text-ink">{p.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{p.body}</p>
-          </motion.div>
-        ))}
-      </div>
-    </section>
+    <div className="page wrap">
+      <SectionHeading eyebrow={profile.location} title="About me" page />
+      <section className="bio">
+        <div>
+          <h2>What happens after you click “Reserve”?</h2>
+          <nav className="page-index" aria-label="About sections">
+            <a href="#experience">Experience</a>
+            <a href="#education">Education</a>
+            <a href="#credentials">Credentials</a>
+            <a href="#skills">Skills</a>
+          </nav>
+        </div>
+        <div className="prose">
+          <p>
+            I’m Ritik, a full-stack developer from Kanpur. I studied mathematics and computer
+            science here before joining the programming diploma at IIT Madras.
+          </p>
+          <p>
+            One of my first web apps let drivers reserve a parking spot. That one button had quite a
+            job. It had to check availability, update the lot for the next driver and start the
+            clock for billing. Following that request through the whole system got me hooked on
+            full-stack development.
+          </p>
+          <p>
+            I still learn by returning to old projects. When I rebuilt Quiz Master with Gemini, my
+            first question was how to generate new practice questions. The harder one was how to
+            catch a bad question before a student saw it.
+          </p>
+          <p>
+            These days I build web applications for clients and take part in hackathons. Away from
+            the keyboard, I’m usually looking for a good photograph.
+          </p>
+          <div className="actions">
+            <Resume />
+            <a className="text-link" href="/work/">
+              See my work <ArrowUpRight size={17} />
+            </a>
+          </div>
+        </div>
+      </section>
+      <Timeline />
+      <Credentials />
+      <Skills />
+    </div>
   );
 }

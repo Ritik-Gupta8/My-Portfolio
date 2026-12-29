@@ -1,111 +1,97 @@
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, FileText } from "lucide-react";
-import { profile } from "../data/content";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Orbit, X } from "lucide-react";
+import { pages, type Page } from "../data/pages";
+import Sound, { type AudioMeter } from "./Sound";
 
-const links = [
-  { href: "#home", label: "Home" },
-  { href: "#about", label: "About" },
-  { href: "#skills", label: "Skills" },
-  { href: "#projects", label: "Projects" },
-  { href: "#journey", label: "Journey" },
-  { href: "#contact", label: "Contact" },
-];
+// Both maps share their anchor coordinates with the connecting strokes.
+const stops = [
+  { page: "home", x: 7, y: 21 },
+  { page: "work", x: 26, y: 8 },
+  { page: "about", x: 46, y: 23 },
+  { page: "photography", x: 70, y: 9 },
+  { page: "contact", x: 94, y: 20 },
+] as const;
+const path = stops.map(({ x, y }) => x * 6 + "," + y).join(" ");
+const mobile = stops.map(({ y }, i) => y * 2 + "," + (i * 76 + 38)).join(" ");
 
-export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
+export default function Navbar({ page, meter }: { page: Page; meter: AudioMeter }) {
   const [open, setOpen] = useState(false);
-
+  const header = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const scroll = () => header.current?.classList.toggle("scrolled", scrollY > 30);
+    scroll();
+    window.addEventListener("scroll", scroll, { passive: true });
+    return () => window.removeEventListener("scroll", scroll);
   }, []);
+  useEffect(() => {
+    setOpen(false);
+  }, [page]);
+  useEffect(() => {
+    if (!open) return;
+    const events = new AbortController();
+    const opts = { signal: events.signal };
+    function dismiss(e: Event) {
+      if (e.target instanceof Node && !header.current?.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key === "Escape") {
+          setOpen(false);
+          trigger.current?.focus();
+        }
+      },
+      opts,
+    );
+    document.addEventListener("pointerdown", dismiss, opts);
+    document.addEventListener("focusin", dismiss, opts);
+    matchMedia("(max-width: 820px)").addEventListener("change", () => setOpen(false), opts);
+    return () => events.abort();
+  }, [open]);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "border-b border-white/5 bg-night/70 backdrop-blur-xl"
-          : "bg-transparent"
-      }`}
-    >
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-        <a href="#home" className="group flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-accent via-accent-2 to-accent-3 text-sm font-bold text-night shadow-lg shadow-accent/30">
-            RG
-          </span>
-          <span className="font-display text-sm font-semibold tracking-wide text-ink">
-            Ritik Gupta
-          </span>
+    <header ref={header} className={open ? "mast menu-open" : "mast"}>
+      <nav className="shell nav" aria-label="Main">
+        <a href="/" className="brand" aria-label="Ritik Gupta home" onClick={() => setOpen(false)}>
+          <img src="/favicon.svg" alt="" width="54" height="36" />
         </a>
-
-        <div className="hidden items-center gap-8 md:flex">
-          {links.map((l) => (
+        <button
+          ref={trigger}
+          className="menu-button"
+          aria-expanded={open}
+          aria-controls="page-links"
+          aria-label={open ? "Close navigation" : "Open navigation"}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X size={21} /> : <Orbit size={21} />} {open ? "Close" : "Menu"}
+        </button>
+        <div className="nav-links" id="page-links">
+          <svg className="track" viewBox="0 0 600 36" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points={path} />
+          </svg>
+          <svg className="mobile-track" viewBox="0 0 64 380" aria-hidden="true">
+            <polyline points={mobile} />
+          </svg>
+          {stops.map(({ page: key, x, y }) => (
             <a
-              key={l.href}
-              href={l.href}
-              className="group relative text-sm text-muted transition-colors hover:text-ink"
+              key={key}
+              href={pages[key].path}
+              aria-current={key === page ? "page" : undefined}
+              style={{ "--x": x + "%", "--y": y + "px" } as CSSProperties}
+              onClick={() => setOpen(false)}
             >
-              {l.label}
-              <span className="absolute -bottom-1 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" />
+              <span className="node" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 0Q13.6 10.2 24 12Q13.6 13.6 12 24Q10.4 13.6 0 12Q10.4 10.2 12 0Z" />
+                </svg>
+              </span>
+              {pages[key].label}
             </a>
           ))}
-          <a
-            href={profile.resumeUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-4 py-2 text-sm font-medium text-accent transition-all hover:bg-accent hover:text-night"
-          >
-            <FileText size={15} />
-            Resume
-          </a>
         </div>
-
-        <button
-          aria-label="Toggle menu"
-          onClick={() => setOpen((v) => !v)}
-          className="grid h-10 w-10 place-items-center rounded-lg border border-white/10 text-ink md:hidden"
-        >
-          {open ? <X size={18} /> : <Menu size={18} />}
-        </button>
+        <Sound meter={meter} />
       </nav>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25 }}
-            className="relative z-50 overflow-hidden border-t border-white/5 bg-night/95 backdrop-blur-xl md:hidden"
-          >
-            <div className="relative z-50 flex flex-col gap-1 px-5 py-4">
-              {links.map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  className="cursor-pointer rounded-lg px-3 py-2.5 text-sm text-muted transition-colors hover:bg-white/5 hover:text-ink"
-                >
-                  {l.label}
-                </a>
-              ))}
-              <a
-                href={profile.resumeUrl}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => setOpen(false)}
-                className="mt-2 inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2.5 text-sm font-medium text-night"
-              >
-                <FileText size={15} />
-                View Resume
-              </a>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </header>
   );
 }

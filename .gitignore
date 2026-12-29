@@ -35,3 +35,9 @@ dist-ssr
 
 # Vercel
 .vercel
+
+# Local review screenshots, editing notes and retired media
+/.playwright-mcp/
+/docs/archive/
+/docs/artwork.md
+/docs/photography.md
